@@ -55,28 +55,35 @@ body {
 .slot-text {
     display: inline-block;
     overflow: hidden;
-    height: 1em; /* match font-size line height */
+    height: 1em;
     position: relative;
 }
 
 .slot-text span {
     display: block;
     line-height: 1em;
-    transition: transform 0.3s cubic-bezier(0.77, 0, 0.175, 1);
+    transition: transform 0.4s cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-.slot-text:hover span:first-child {
-    transform: translateY(-100%);
+.slot-text span:first-child {
+    transform: translateY(0%);
 }
 
-.slot-text:hover span:last-child {
-    transform: translateY(-100%);
-}
-
-.slot-text span:last-child {
+.slot-text span:nth-child(2) {
     position: absolute;
     top: 100%;
     left: 0;
+    right: 0;
+    transform: translateY(0%);
 }
+
+.slot-text.animate span:first-child {
+    transform: translateY(-100%);
+}
+
+.slot-text.animate span:nth-child(2) {
+    transform: translateY(0%);
+}
+
 
 
