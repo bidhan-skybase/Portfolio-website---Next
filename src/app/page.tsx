@@ -1,8 +1,15 @@
 'use client';
-import React, {useState} from 'react';
+import React, {useRef, useEffect, useState} from 'react';
 import CustomCursor from '../../components/custom_cursor';
 
-const carouselItems = [
+type CarouselItem = {
+    id: string;
+    title: string;
+    description: string;
+    image: string;
+};
+
+const carouselItems: CarouselItem[] = [
     {id: '001', title: 'Project Alpha', description: 'Digital illustration and branding', image: "/projects/img1.png"},
     {id: '002', title: 'Project Beta', description: 'Web design and development', image: "/projects/img2.png"},
     {id: '003', title: 'Project Gamma', description: 'Logo and identity design', image: "/projects/img3.png"},
@@ -21,76 +28,91 @@ const tabs = [
     {name: 'LOGO', count: 9},
     {name: 'GRAPHICS', count: 12}
 ];
+// Duplicate for infinite loop
+const infiniteItems: CarouselItem[] = [...carouselItems, ...carouselItems, ...carouselItems];
 
 export default function Home() {
+    const scrollRef = useRef<HTMLDivElement | null>(null);
+    const pos = useRef<number>(0);
+    const velocity = useRef<number>(0);
+    const rafId = useRef<number>(0);
     const [activeTab, setActiveTab] = useState('ALL');
 
-    return (
 
+    useEffect(() => {
+        const handleWheel = (e: WheelEvent) => {
+            velocity.current += e.deltaY * 0.2; // scroll sensitivity
+        };
+
+        const animate = () => {
+            pos.current += velocity.current;
+            velocity.current *= 0.92; // friction
+
+            const itemWidth = 150; // px
+            const totalWidth = itemWidth * carouselItems.length;
+
+            // wrap for infinite loop
+            if (pos.current > totalWidth) pos.current -= totalWidth;
+            if (pos.current < 0) pos.current += totalWidth;
+
+            if (scrollRef.current) {
+                scrollRef.current.style.transform = `translateX(${-pos.current}px)`;
+            }
+
+            rafId.current = requestAnimationFrame(animate);
+        };
+
+        window.addEventListener('wheel', handleWheel, {passive: true});
+        rafId.current = requestAnimationFrame(animate);
+
+        return () => {
+            window.removeEventListener('wheel', handleWheel);
+            cancelAnimationFrame(rafId.current);
+        };
+    }, []);
+
+    return (
         <div className="h-screen overflow-hidden flex flex-col">
-            {/* Main Hero Section - Adjusted height */}
+            {/* Hero Section */}
             <section className="bg-white-bg flex-1 py-3 px-3 flex flex-col justify-between">
-                {/* Header */}
                 <div className="flex flex-row justify-between">
-                    <div className="bg-primary text-secondary-text text-base">
-                        📍 POKHARA, NEPAL
-                    </div>
-                    <div className="bg-primary text-secondary-text text-base pr-4">
-                        📃 RESUME
-                    </div>
+                    <div className="bg-primary text-secondary-text text-base">📍 POKHARA, NEPAL</div>
+                    <div className="bg-primary text-secondary-text text-base pr-4">📃 RESUME</div>
                 </div>
 
-                {/* Main Title - Centered and responsive */}
                 <div className="flex-row items-end flex gap-12 justify-center mt-20">
                     <h4 className="text-base text-secondary-text">2002</h4>
                     <h1 className="text-primary-text Anton text-[280px] leading-none">BIDHAN</h1>
                     <h4 className="text-base text-secondary-text">2025</h4>
                 </div>
 
-                {/* Bottom Text */}
                 <div className="flex flex-col items-center gap-2">
-                    <h4 className="text-[14px] text-secondary-text Anton">
-                        (001)
-                    </h4>
-                    <h4 className="text-[18px] text-primary-text">
-                        THE ANIMAL WHICH EDGE PROBABLY SAW
+                    <h4 className="text-[14px] text-secondary-text Anton">(001)</h4>
+                    <h4 className="slot-text text-[18px] text-primary-text">
+                        <span>THE ANIMAL WHICH EDGE PROBABLY SAW</span>
+                        <span>THE ANIMAL WHICH EDGE PROBABLY SAW</span>
                     </h4>
                 </div>
             </section>
-
-            <section className="h-[300px] flex flex-col">
-
-                <div className="flex-1 overflow-x-auto mx-2 mt-4 scrollbar-hide" style={{
-                    scrollbarWidth: "none", // Firefox
-                    msOverflowStyle: "none" // IE 10+
-                }}>
-                    <div className="flex transition-transform duration-300 ease-in-out gap-4 h-full">
-                        {carouselItems.map((item, index) => (
+            {/* Infinite Scroll Carousel */}
+            <section className="h-[300px] flex flex-col ">
+                <div className="flex-1 overflow-hidden mx-2 mt-4 relative">
+                    <div
+                        ref={scrollRef}
+                        className="flex gap-4 items-start h-full will-change-transform"
+                    >
+                        {infiniteItems.map((item, index) => (
                             <div
-                                key={item.id}
-                                className="flex-shrink-0 relative group cursor-pointer w-32"
-                                style={{width: `${100 / carouselItems.length}%`}}
+                                key={`${item.id}-${index}`}
+                                className="flex-shrink-0 w-[150px] text-center grayscale hover:grayscale-0 transition duration-200"
                             >
-                                {/* Item Content */}
-                                <div className="flex-1 flex items-center justify-center">
-                                    <div
-                                        className="text-center w-full h-full grayscale hover:grayscale-0 transition duration-200">
-                                        <img
-                                            src={item.image}
-                                            alt=""
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="mt-2 text-[12px]">
-                                    ({item.id})
-                                </div>
+                                <img src={item.image} alt={item.title} className="w-full"/>
+                                <div className="mt-2 text-[12px]">({item.id})</div>
                             </div>
                         ))}
                     </div>
                 </div>
 
-                {/* Navigation - Fixed height */}
                 <div className="flex flex-row items-end justify-between px-4">
                     <nav className="flex h-[50px] items-center justify-start">
                         {tabs.map((tab) => (
@@ -116,9 +138,7 @@ export default function Home() {
                         bidhanmarasine88@gmail.com
                     </div>
                 </div>
-
             </section>
         </div>
     );
 }
-
